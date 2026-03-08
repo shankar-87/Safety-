@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emergency Escape System</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+background:black;
+color:white;
+height:100vh;
+overflow:hidden;
+display:flex;
+justify-content:center;
+align-items:center;
+}
+
+/* LOCK SCREEN */
+
+#lockScreen{
+position:absolute;
+width:100%;
+height:100%;
+background:linear-gradient(135deg,#141e30,#243b55);
+display:flex;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+#time{
+font-size:65px;
+font-weight:bold;
+}
+
+#date{
+margin-top:10px;
+font-size:18px;
+}
+
+#fingerprint{
+margin-top:60px;
+width:90px;
+height:90px;
+border-radius:50%;
+border:3px solid white;
+display:flex;
+justify-content:center;
+align-items:center;
+animation:pulse 2s infinite;
+cursor:pointer;
+}
+
+@keyframes pulse{
+0%{transform:scale(1);}
+50%{transform:scale(1.1);}
+100%{transform:scale(1);}
+}
+
+/* MAIN APP */
+
+#app{
+display:none;
+text-align:center;
+}
+
+button{
+padding:15px 25px;
+margin:10px;
+border:none;
+border-radius:10px;
+font-size:16px;
+cursor:pointer;
+background:#ff3b3b;
+color:white;
+}
+
+/* SOS SCREEN */
+
+#sos{
+display:none;
+position:absolute;
+width:100%;
+height:100%;
+justify-content:center;
+align-items:center;
+flex-direction:column;
+background:red;
+animation:flash 0.8s infinite;
+}
+
+@keyframes flash{
+0%{background:red;}
+50%{background:black;}
+100%{background:red;}
+}
+
+/* FAKE CALL */
+
+#call{
+display:none;
+position:absolute;
+width:100%;
+height:100%;
+background:#111;
+flex-direction:column;
+justify-content:center;
+align-items:center;
+}
+
+.callbtn{
+background:green;
+}
+
+.reject{
+background:red;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOCK SCREEN -->
+
+<div id="lockScreen">
+
+<div id="time"></div>
+<div id="date"></div>
+
+<div id="fingerprint" onclick="unlock()">
+🔒
+</div>
+
+<p>Touch Fingerprint to Unlock</p>
+
+</div>
+
+<!-- MAIN APP -->
+
+<div id="app">
+
+<h2>Emergency Escape System</h2>
+
+<button onclick="activateSOS()">🚨 SOS</button>
+
+<button onclick="fakeCall()">📞 Fake Call</button>
+
+<button onclick="findHelp()">🏥 Nearby Help</button>
+
+<button onclick="voiceSOS()">🎤 Voice SOS</button>
+
+<button onclick="shareLocation()">📍 Share WhatsApp Location</button>
+
+</div>
+
+<!-- SOS SCREEN -->
+
+<div id="sos">
+
+<h1>🚨 EMERGENCY MODE 🚨</h1>
+<p>Alarm Activated</p>
+
+<button onclick="stopSOS()">Stop</button>
+
+</div>
+
+<!-- FAKE CALL -->
+
+<div id="call">
+
+<h1>📞 Mom Calling...</h1>
+
+<button class="callbtn" onclick="closeCall()">Accept</button>
+<button class="reject" onclick="closeCall()">Reject</button>
+
+</div>
+
+<audio id="siren" src="https://www.soundjay.com/police/police-siren.mp3"></audio>
+
+<script>
+
+/* TIME */
+
+function updateTime(){
+
+let now=new Date();
+
+document.getElementById("time").innerText=
+now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+
+document.getElementById("date").innerText=
+now.toDateString();
+
+}
+
+setInterval(updateTime,1000);
+
+/* UNLOCK */
+
+function unlock(){
+
+document.getElementById("lockScreen").style.display="none";
+document.getElementById("app").style.display="block";
+
+}
+
+/* SOS */
+
+function activateSOS(){
+
+document.getElementById("sos").style.display="flex";
+document.getElementById("siren").play();
+
+navigator.geolocation.getCurrentPosition(pos=>{
+
+let lat=pos.coords.latitude;
+let lon=pos.coords.longitude;
+
+window.location.href=
+`https://www.google.com/maps?q=${lat},${lon}`;
+
+});
+
+}
+
+function stopSOS(){
+
+document.getElementById("sos").style.display="none";
+document.getElementById("siren").pause();
+
+}
+
+/* FAKE CALL */
+
+function fakeCall(){
+
+document.getElementById("call").style.display="flex";
+
+}
+
+function closeCall(){
+
+document.getElementById("call").style.display="none";
+
+}
+
+/* NEARBY HELP */
+
+function findHelp(){
+
+navigator.geolocation.getCurrentPosition(pos=>{
+
+let lat=pos.coords.latitude;
+let lon=pos.coords.longitude;
+
+window.open(
+`https://www.google.com/maps/search/police+station/@${lat},${lon},15z`
+);
+
+window.open(
+`https://www.google.com/maps/search/hospital/@${lat},${lon},15z`
+);
+
+});
+
+}
+
+/* WHATSAPP LOCATION */
+
+function shareLocation(){
+
+navigator.geolocation.getCurrentPosition(pos=>{
+
+let lat=pos.coords.latitude;
+let lon=pos.coords.longitude;
+
+let link=`https://maps.google.com/?q=${lat},${lon}`;
+
+let message=`Emergency! My location: ${link}`;
+
+window.open(`https://wa.me/?text=${encodeURIComponent(message)}`);
+
+});
+
+}
+
+/* VOICE SOS */
+
+function voiceSOS(){
+
+let speech=new webkitSpeechRecognition();
+
+speech.lang="en-US";
+
+speech.start();
+
+speech.onresult=function(event){
+
+let text=event.results[0][0].transcript.toLowerCase();
+
+if(text.includes("help")){
+
+activateSOS();
+
+}
+
+};
+
+}
+
+/* SHAKE PHONE SOS */
+
+let lastX,lastY,lastZ;
+
+window.addEventListener("devicemotion",function(e){
+
+let acc=e.accelerationIncludingGravity;
+
+if(!lastX){
+
+lastX=acc.x;
+lastY=acc.y;
+lastZ=acc.z;
+
+return;
+
+}
+
+let delta=
+Math.abs(acc.x-lastX)+
+Math.abs(acc.y-lastY)+
+Math.abs(acc.z-lastZ);
+
+if(delta>30){
+
+activateSOS();
+
+}
+
+lastX=acc.x;
+lastY=acc.y;
+lastZ=acc.z;
+
+});
+
+</script>
+
+</body>
+</html>
